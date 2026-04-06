@@ -1,0 +1,159 @@
+HasAbz Monetization - Documentation
+Version: 1.1
+Unity Version: 2022.3+
+Ad Network: Google AdMob (with User Messaging Platform)
+HasAbz Monetization is a clean, powerful, and anime-styled AdMob wrapper for Unity. It simplifies ad integration with support for multiple ad formats, smart sequencing, remote control, and consent handling.
+Features
+
+App Open Ads (Single / Double / Triple mode with automatic rotation)
+Interstitial Ads
+Rewarded Ads (with reward callback)
+MREC (Medium Rectangle) Banners
+Small Banners (Single or Double mode)
+Adaptive Banners
+Built-in Google UMP Consent Flow
+Firebase Remote Config support (control ads live)
+Firebase Analytics custom events
+Privacy Policy enforcement
+Easy-to-use helper components
+Beautiful custom inspector with collapsible sections
+Test Ads toggle for safe development
+
+
+1. Quick Setup
+
+Import Required Packages
+Google Mobile Ads Unity Plugin (latest)
+Firebase SDK (Analytics + Remote Config) — optional but recommended
+
+AdMob App IDs
+Go to Assets > Google Mobile Ads > Settings
+Add your Android and iOS AdMob App IDs
+
+Add to Scene
+Drag the AdManager prefab (or add AdManager + AdMobCMPManager + FirebaseInit scripts) to your first scene.
+The script automatically uses DontDestroyOnLoad.
+
+Set Ad Unit IDs
+Select the AdManager GameObject.
+Fill in your real AdMob Ad Unit IDs in the Ad Unit IDs section.
+Enable Show Test Ads during development.
+
+
+
+2. Remote Config Setup (Firebase)
+Remote Config lets you change ad behavior without updating the app.
+Steps:
+
+Create a Firebase project and add your Unity app (Android + iOS).
+Download google-services.json and GoogleService-Info.plist → place them in Assets/.
+Import Firebase Analytics and Remote Config packages.
+In AdManager Inspector → AD Manager Settings → check Use Remote Config.
+In Firebase Console → Remote Config, add the following Boolean parameters (exact names):
+
+Global Controls:
+
+adsEnabled
+enableAppOpenAds
+enableInterstitialAds
+enableRewardedAds
+enableMrecAds
+
+MREC Positions:
+
+mrecAtTopCenter, mrecAtTopLeft, mrecAtTopRight
+mrecAtBottomCenter, mrecAtBottomLeft, mrecAtBottomRight
+mrecAtCenter
+
+Banner 1 Positions:
+
+enableBanner1Ads
+enableBanner1TopCenter, enableBanner1TopLeft, enableBanner1TopRight
+enableBanner1BottomCenter, enableBanner1BottomLeft, enableBanner1BottomRight
+
+Banner 2 Positions (only if smallBannerMode = Double):
+
+enableBanner2Ads
+enableBanner2TopCenter, enableBanner2TopLeft, enableBanner2TopRight
+enableBanner2BottomCenter, enableBanner2BottomLeft, enableBanner2BottomRight
+
+
+Set sensible default values (usually true for main positions) and Publish changes.
+
+FirebaseInit script will automatically fetch and apply values on startup.
+
+3. Showing Ads
+App Open Ads
+C#AdManager.Instance.ShowAppOpenAd();
+
+Automatically shows when app returns from background.
+Supports up to 3 ads with smart sequencing and auto-reload.
+
+Interstitial Ads
+C#AdManager.Instance.ShowInterstitialAd();
+
+Or use the included Button_Interstatial component.
+
+Rewarded Ads
+C#AdManager.Instance.ShowRewardedAd((Reward reward) =>
+{
+    // Give reward here (coins, unlock, etc.)
+    Debug.Log("Player rewarded!");
+});
+
+Or use the Button_Rewarded component + UnityEvent.
+
+MREC Banners
+C#AdManager.Instance.ShowMREC_TopCenter();
+AdManager.Instance.ShowMREC_BottomLeft();
+// Hide example
+AdManager.Instance.HideMREC_TopCenter();
+Small & Adaptive Banners (Recommended)
+Use the ShowBanner component:
+
+Attach to any GameObject
+Choose Banner Type (Small / Adaptive / MREC)
+Choose Banner ID (1 or 2)
+Choose Ad Position
+Set optional Start Delay
+
+It automatically shows on OnEnable and hides on OnDisable.
+
+4. Helper Components
+
+AdManager — Main singleton
+AdMobCMPManager — Handles GDPR consent flow
+Button_Interstatial — Auto interstitial on click
+Button_Rewarded — Auto rewarded + reward event
+ShowBanner — Best way to place banners (has custom editor)
+ShowInterstatial — Auto interstitial on enable
+FirebaseInit — Firebase setup + event logging
+
+
+5. Best Practices
+
+Keep Show Test Ads enabled while testing.
+Use ShowBanner components for static banner placements.
+Enable Remote Config once your game is ready for live changes.
+Always check consent before showing ads (handled automatically).
+Call ShowAppOpenAd() after loading screens or level changes for better user experience.
+Use HideAllSmallBanners() and HideAllAdaptiveBanners() when switching scenes if needed.
+
+
+6. Common Public Methods
+
+ShowAppOpenAd()
+ShowInterstitialAd()
+ShowRewardedAd(Action<Reward> onRewarded)
+ShowMREC_TopCenter() / HideMREC_TopCenter() (and all positions)
+ShowSmallBanner1_Top() / ShowAdaptiveBanner1_Bottom() etc.
+HideAllSmallBanners()
+InitializeAllAds()
+
+
+7. Troubleshooting
+
+Ads not showing → Enable Show Test Ads and Show Debug.
+Consent not working → Check AdMobCMPManager and add test device hashed ID.
+Remote Config not applying → Parameter names must match exactly (case-sensitive). Test on device build.
+Banners overlapping → Call hide methods before showing new ones.
